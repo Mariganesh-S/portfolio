@@ -31,7 +31,8 @@ async function load() {
   for (const k of ['name', 'title', 'intro']) $('#' + k).textContent = p[k] || '';
   if (safe(p.photo_url)) { $('#photo').src = p.photo_url; $('#photo').style.filter = `brightness(${Number(p.photo_brightness ?? 100)}%) contrast(${Number(p.photo_contrast ?? 100)}%) saturate(${Number(p.photo_saturation ?? 100)}%)`; $('#photo').hidden = false; } else $('#photo').hidden = true;
   if (safe(p.resume_url)) {
-    $('#resume').href = p.resume_url + (p.resume_url.includes('/storage/') ? '?download' : '');
+    $('#resume').href = p.resume_url;
+    $('#resume').target = '_blank';
     $('#resume').hidden = false;
   }
   const socials = (p.email ? `<a class="btn" href="mailto:${esc(p.email)}">${esc(p.email)}</a>` : '') +
@@ -76,6 +77,13 @@ $('#form').onsubmit = async e => {
   button.disabled = true; $('#status').textContent = 'Sending…';
   const { error } = await sb.from('contact_messages').insert(row);
   $('#status').textContent = error ? 'Message not sent. Check each field and try again.' : 'Message sent. Thank you.';
+    
+  if (!error) fetch('https://api.web3forms.com/submit', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
+    body: JSON.stringify({ access_key: 'af4f165f-2ce8-4507-8226-5c819f2e687c', subject: 'New portfolio message', ...row })
+  }).catch(console.error);
+  
   if (!error) form.reset();
   button.disabled = false;
 };
