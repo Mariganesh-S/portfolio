@@ -1,0 +1,17 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Sign in</title><meta name="robots" content="noindex,nofollow">
+<link href="https://fonts.googleapis.com/css2?family=Schibsted+Grotesk:wght@400;700;900&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/style.css"></head><body>
+<form class="narrow" id="login"><h2>Sign in</h2>
+<label>Email<input name="email" type="email" required autocomplete="username"></label>
+<label>Password<input name="password" type="password" required autocomplete="current-password"></label>
+<button class="btn solid">Sign in</button><p id="status" role="status"></p></form>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
+<script src="js/config.js"></script><script>
+$('#login').onsubmit = async e => {
+  e.preventDefault(); const b = e.target.querySelector('button'); b.disabled = true; $('#status').textContent = 'Signing in…';
+  const { error } = await sb.auth.signInWithPassword(Object.fromEntries(new FormData(e.target)));
+  if (error) { $('#status').textContent = error.message; b.disabled = false; } else location.replace('admin.html');
+};
+</script></body></html>
