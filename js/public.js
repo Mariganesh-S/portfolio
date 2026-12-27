@@ -87,3 +87,22 @@ $('#form').onsubmit = async e => {
   if (!error) form.reset();
   button.disabled = false;
 };
+
+
+document.addEventListener('click', e => {
+  const pic = e.target.closest('.shot img');
+  if (!pic) return;
+
+  const d = document.createElement('dialog');
+  d.className = 'zoom';
+
+  d.innerHTML = '<img alt="Project photo"><button class="btn">Close</button>';
+
+  d.querySelector('img').src = pic.src;
+
+  d.onclick = () => d.close();
+  d.onclose = () => d.remove();
+
+  document.body.append(d);
+  d.showModal();
+});

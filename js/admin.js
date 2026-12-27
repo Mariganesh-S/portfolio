@@ -87,7 +87,11 @@ async function shrink(file) {
 async function upload(file) {
   const blob = await shrink(file);
   if (blob.size > 5242880) throw new Error('File is larger than 5 MB.');
-  const path = `${crypto.randomUUID()}.${blob.type.split('/')[1]}`;
+  const name = blob.type === 'application/pdf'
+  ? '/' + file.name.replace(/[^\w.-]+/g, '_')
+  : '.' + blob.type.split('/')[1];
+
+const path = crypto.randomUUID() + name;
   must(await sb.storage.from('media').upload(path, blob, { contentType: blob.type, cacheControl: '31536000' }));
   return sb.storage.from('media').getPublicUrl(path).data.publicUrl;
 }
